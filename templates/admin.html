@@ -1,0 +1,541 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — EduLib Kenya{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  .admin-layout { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+  .admin-title  { font-size: 2rem; }
+  .admin-subtitle { color: var(--text2); font-size: 0.9rem; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.4rem 1.6rem; }
+  .stat-icon  { font-size: 1.6rem; margin-bottom: 8px; }
+  .stat-value { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+  .stat-label { color: var(--text2); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+  .tabs { display: flex; gap: 4px; background: var(--bg2); border-radius: 12px; padding: 4px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .tab-btn { padding: 9px 18px; border-radius: 9px; border: none; background: none; color: var(--text2); font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; }
+  .tab-btn.active { background: var(--card); color: var(--gold); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+  .tab-btn:hover:not(.active) { background: rgba(255,255,255,0.05); color: var(--text); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+  .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; }
+  .chart-title { font-weight: 700; margin-bottom: 1rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.8px; font-size: 0.8rem; }
+  canvas { max-height: 280px; }
+  .fraud-alert { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); border-radius: 12px; padding: 1.2rem 1.5rem; margin-bottom: 10px; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .fraud-info  { flex: 1; }
+  .fraud-email { font-weight: 700; color: var(--danger); }
+  .fraud-meta  { color: var(--text2); font-size: 0.82rem; margin-top: 3px; }
+  .add-book-form { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 2rem; margin-bottom: 1.5rem; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .btn-xs { padding: 4px 10px; font-size: 0.75rem; border-radius: 6px; }
+  .section-head { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 1rem; }
+  .traffic-compare { display: flex; gap: 12px; margin-bottom: 1rem; }
+  .tc-card { flex: 1; border-radius: 12px; padding: 1rem; text-align: center; }
+  .tc-student { background: rgba(124,58,237,0.1); border: 1px solid rgba(124,58,237,0.2); }
+  .tc-teacher { background: rgba(0,180,216,0.1);  border: 1px solid rgba(0,180,216,0.2); }
+  .tc-val { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 800; }
+  .tc-lbl { font-size: 0.78rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.8px; }
+
+  /* Borrow request cards */
+  .borrow-req-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem 1.4rem; margin-bottom: 10px; }
+  .borrow-req-card.pending  { border-color: rgba(245,158,11,0.3); }
+  .borrow-req-card.approved { border-color: rgba(34,197,94,0.3);  }
+  .borrow-req-card.returned { opacity: 0.65; }
+  .borrow-req-card.rejected { opacity: 0.6; border-color: rgba(239,68,68,0.3); }
+  .borrow-req-card.req-overdue { border-color: rgba(239,68,68,0.5) !important; }
+  .borrow-req-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .borrow-req-body   { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px; font-size: 0.82rem; margin-bottom: 10px; }
+  .borrow-field { background: var(--bg3); border-radius: 8px; padding: 6px 10px; }
+  .borrow-field-lbl { color: var(--text2); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .borrow-field-val { font-weight: 700; color: var(--text); margin-top: 2px; }
+  .approve-form { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; background: rgba(34,197,94,0.05); border: 1px solid rgba(34,197,94,0.15); border-radius: 10px; padding: 10px 12px; }
+  .approve-form .form-group { margin-bottom: 0; }
+
+  @media (max-width: 900px) {
+    .charts-grid { grid-template-columns: 1fr; }
+    .form-grid   { grid-template-columns: 1fr; }
+    .traffic-compare { flex-direction: column; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+  <div style="margin-bottom:2rem;">
+    <h1 class="admin-title">&#128737; Admin Dashboard</h1>
+    <p class="admin-subtitle">EduLib Kenya &mdash; Library Management &amp; Analytics</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">&#128101;</div>
+      <div class="stat-value">{{ total_users }}</div>
+      <div class="stat-label">Total Users</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">&#127891;</div>
+      <div class="stat-value" style="color:#a78bfa;">{{ students }}</div>
+      <div class="stat-label">Students</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">&#128104;&#8205;&#127979;</div>
+      <div class="stat-value" style="color:var(--teal);">{{ teachers }}</div>
+      <div class="stat-label">Teachers</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">&#128218;</div>
+      <div class="stat-value" style="color:var(--gold);">{{ total_books }}</div>
+      <div class="stat-label">Total Books</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">&#128279;</div>
+      <div class="stat-value" style="color:var(--success);">{{ active_txns }}</div>
+      <div class="stat-label">Active Loans</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">&#128218;</div>
+      <div class="stat-value" style="color:var(--warning);">{{ pending_borrows }}</div>
+      <div class="stat-label">Borrow Requests</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">&#128683;</div>
+      <div class="stat-value" style="color:var(--danger);">{{ banned_users }}</div>
+      <div class="stat-label">Banned Users</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">&#9888;&#65039;</div>
+      <div class="stat-value" style="color:var(--warning);">{{ fraud_alerts }}</div>
+      <div class="stat-label">Fraud Alerts</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(event,'analytics')">&#128202; Analytics</button>
+    <button class="tab-btn" onclick="switchTab(event,'borrows')">
+      &#128218; Borrow Requests
+      {% if pending_borrows %}<span style="background:var(--warning);color:#000;border-radius:20px;padding:1px 6px;font-size:0.72rem;margin-left:4px;">{{ pending_borrows }}</span>{% endif %}
+    </button>
+    <button class="tab-btn" onclick="switchTab(event,'users')">&#128101; Users</button>
+    <button class="tab-btn" onclick="switchTab(event,'books')">&#128218; Books</button>
+    <button class="tab-btn" onclick="switchTab(event,'fraud')">
+      &#128680; Fraud Alerts
+      {% if fraud_alerts %}<span style="background:var(--danger);color:#fff;border-radius:20px;padding:1px 6px;font-size:0.72rem;margin-left:4px;">{{ fraud_alerts }}</span>{% endif %}
+    </button>
+    <button class="tab-btn" onclick="switchTab(event,'logins')">&#128273; Login Log</button>
+  </div>
+
+  <!-- ANALYTICS TAB -->
+  <div class="tab-panel active" id="panel-analytics">
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">&#128200; Library Traffic &mdash; Last 24 Hours</div>
+        <canvas id="trafficChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">&#128218; Books by Category</div>
+        <canvas id="catChart"></canvas>
+      </div>
+    </div>
+    <div class="traffic-compare">
+      <div class="tc-card tc-student">
+        <div class="tc-val" style="color:#a78bfa;">{{ student_traffic }}</div>
+        <div class="tc-lbl">&#127891; Student Visits (24h)</div>
+      </div>
+      <div class="tc-card tc-teacher">
+        <div class="tc-val" style="color:var(--teal);">{{ teacher_traffic }}</div>
+        <div class="tc-lbl">&#128104;&#8205;&#127979; Teacher Visits (24h)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BORROW REQUESTS TAB -->
+  <div class="tab-panel" id="panel-borrows">
+    <div class="section-head">&#128218; Borrow Requests</div>
+
+    {# Build filtered lists using loops (Jinja2 compatible) #}
+    {% set pending_list  = [] %}
+    {% set approved_list = [] %}
+    {% set other_list    = [] %}
+    {% for br in all_borrow_requests %}
+      {% if br.status == 'pending'  %}{% set _ = pending_list.append(br)  %}{% endif %}
+      {% if br.status == 'approved' %}{% set _ = approved_list.append(br) %}{% endif %}
+      {% if br.status != 'pending' and br.status != 'approved' %}{% set _ = other_list.append(br) %}{% endif %}
+    {% endfor %}
+
+    <!-- PENDING -->
+    {% if pending_list %}
+    <h4 style="color:var(--warning); margin-bottom:10px; font-size:0.9rem; text-transform:uppercase; letter-spacing:0.8px;">
+      &#9203; Pending Approval ({{ pending_list|length }})
+    </h4>
+    {% for br in pending_list %}
+    <div class="borrow-req-card pending">
+      <div class="borrow-req-header">
+        <span style="font-weight:700; font-size:1rem;">{{ br.book.title }}</span>
+        <span class="badge badge-gold">&#9203; Pending</span>
+        <span style="color:var(--text2); font-size:0.8rem; margin-left:auto;">Requested {{ br.requested_at.strftime('%d %b %Y, %H:%M') }}</span>
+      </div>
+      <div class="borrow-req-body">
+        <div class="borrow-field">
+          <div class="borrow-field-lbl">Borrower Name</div>
+          <div class="borrow-field-val">{{ br.borrower_name }}</div>
+        </div>
+        <div class="borrow-field">
+          <div class="borrow-field-lbl">Email</div>
+          <div class="borrow-field-val">{{ br.borrower_email }}</div>
+        </div>
+        <div class="borrow-field">
+          <div class="borrow-field-lbl">Phone</div>
+          <div class="borrow-field-val">{{ br.borrower_phone }}</div>
+        </div>
+        <div class="borrow-field">
+          <div class="borrow-field-lbl">Age</div>
+          <div class="borrow-field-val">{{ br.borrower_age }}</div>
+        </div>
+        <div class="borrow-field">
+          <div class="borrow-field-lbl">ID Number</div>
+          <div class="borrow-field-val">{{ br.borrower_id_num }}</div>
+        </div>
+        <div class="borrow-field">
+          <div class="borrow-field-lbl">Requested Duration</div>
+          <div class="borrow-field-val">{{ br.duration_days }} days</div>
+        </div>
+        <div class="borrow-field">
+          <div class="borrow-field-lbl">Fee Paid</div>
+          <div class="borrow-field-val" style="color:var(--gold);">KSH {{ br.borrow_fee_paid | int }}</div>
+        </div>
+        <div class="borrow-field">
+          <div class="borrow-field-lbl">Registered User</div>
+          <div class="borrow-field-val">{{ br.user.name }}</div>
+        </div>
+      </div>
+
+      <!-- APPROVE FORM -->
+      <div class="approve-form">
+        <form method="POST" action="{{ url_for('approve_borrow', borrow_id=br.id) }}" style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; width:100%;">
+          <div class="form-group" style="flex:1; min-width:120px;">
+            <label class="form-label" style="font-size:0.78rem;">Approve for (days)</label>
+            <input type="number" name="duration_days" class="form-control" value="{{ br.duration_days }}" min="1" max="90" style="padding:8px 12px;">
+          </div>
+          <div class="form-group" style="flex:2; min-width:180px;">
+            <label class="form-label" style="font-size:0.78rem;">Note to borrower (optional)</label>
+            <input type="text" name="admin_note" class="form-control" placeholder="e.g. Collect from front desk" style="padding:8px 12px;">
+          </div>
+          <button type="submit" class="btn btn-success btn-sm">&#10003; Approve</button>
+        </form>
+        <form method="POST" action="{{ url_for('reject_borrow', borrow_id=br.id) }}" style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; margin-top:6px; width:100%;">
+          <div class="form-group" style="flex:1; min-width:180px; margin-bottom:0;">
+            <input type="text" name="admin_note" class="form-control" placeholder="Rejection reason (optional)" style="padding:8px 12px;">
+          </div>
+          <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Reject and refund KSH {{ br.borrow_fee_paid|int }}?')">&#10007; Reject &amp; Refund</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <!-- APPROVED / ACTIVE -->
+    {% if approved_list %}
+    <h4 style="color:var(--success); margin: 1.5rem 0 10px; font-size:0.9rem; text-transform:uppercase; letter-spacing:0.8px;">
+      &#10003; Currently Out on Borrow ({{ approved_list|length }})
+    </h4>
+    {% for br in approved_list %}
+    {% set is_overdue = (br.due_date is not none and now > br.due_date) %}
+    <div class="borrow-req-card approved{% if is_overdue %} req-overdue{% endif %}">
+      <div class="borrow-req-header">
+        <span style="font-weight:700; font-size:1rem;">{{ br.book.title }}</span>
+        {% if is_overdue %}
+          <span class="badge badge-red">&#9888; OVERDUE {{ br.days_overdue }} day{{ 's' if br.days_overdue != 1 else '' }}</span>
+        {% else %}
+          <span class="badge badge-green">&#10003; Active</span>
+        {% endif %}
+        <span style="color:var(--text2); font-size:0.8rem; margin-left:auto;">
+          Due: <strong {% if is_overdue %}style="color:var(--danger);"{% endif %}>{{ br.due_date.strftime('%d %b %Y') if br.due_date else '—' }}</strong>
+        </span>
+      </div>
+      <div class="borrow-req-body">
+        <div class="borrow-field">
+          <div class="borrow-field-lbl">Borrower</div>
+          <div class="borrow-field-val">{{ br.borrower_name }}</div>
+        </div>
+        <div class="borrow-field">
+          <div class="borrow-field-lbl">Phone</div>
+          <div class="borrow-field-val">{{ br.borrower_phone }}</div>
+        </div>
+        <div class="borrow-field">
+          <div class="borrow-field-lbl">ID Number</div>
+          <div class="borrow-field-val">{{ br.borrower_id_num }}</div>
+        </div>
+        <div class="borrow-field">
+          <div class="borrow-field-lbl">Approved On</div>
+          <div class="borrow-field-val">{{ br.approved_at.strftime('%d %b %Y') if br.approved_at else '—' }}</div>
+        </div>
+        <div class="borrow-field">
+          <div class="borrow-field-lbl">Days Held</div>
+          <div class="borrow-field-val">{{ br.days_held }} days</div>
+        </div>
+        <div class="borrow-field">
+          <div class="borrow-field-lbl">Est. Daily Charge</div>
+          <div class="borrow-field-val" style="color:var(--teal);">KSH {{ br.daily_charge | int }}</div>
+        </div>
+        {% if is_overdue %}
+        <div class="borrow-field">
+          <div class="borrow-field-lbl">Overdue Penalty</div>
+          <div class="borrow-field-val" style="color:var(--danger);">KSH {{ br.overdue_charge | int }}</div>
+        </div>
+        {% endif %}
+        <div class="borrow-field">
+          <div class="borrow-field-lbl">Est. Total on Return</div>
+          <div class="borrow-field-val" style="color:var(--gold);">KSH {{ (br.borrow_fee_paid + br.daily_charge + br.overdue_charge) | int }}</div>
+        </div>
+      </div>
+      {% if br.admin_note %}
+      <div style="font-size:0.8rem; color:var(--text2); background:var(--bg3); border-radius:8px; padding:7px 10px; margin-top:6px;">
+        <i class="fas fa-comment" style="color:var(--teal);"></i> Note: {{ br.admin_note }}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <!-- HISTORY -->
+    {% if other_list %}
+    <h4 style="color:var(--text2); margin:1.5rem 0 10px; font-size:0.9rem; text-transform:uppercase; letter-spacing:0.8px;">
+      &#8617; History ({{ other_list|length }})
+    </h4>
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr><th>Book</th><th>Borrower</th><th>Status</th><th>Requested</th><th>Returned</th><th>Total Paid</th></tr>
+        </thead>
+        <tbody>
+          {% for br in other_list %}
+          <tr>
+            <td><strong>{{ br.book.title }}</strong></td>
+            <td>{{ br.borrower_name }}<br><span style="color:var(--text2); font-size:0.78rem;">{{ br.borrower_phone }}</span></td>
+            <td>
+              {% if br.status == 'returned' %}<span class="badge badge-teal">Returned</span>
+              {% elif br.status == 'rejected' %}<span class="badge badge-red">Rejected</span>
+              {% else %}<span class="badge">{{ br.status }}</span>{% endif %}
+            </td>
+            <td style="color:var(--text2); font-size:0.82rem;">{{ br.requested_at.strftime('%d %b %Y') }}</td>
+            <td style="color:var(--text2); font-size:0.82rem;">{{ br.returned_at.strftime('%d %b %Y') if br.returned_at else '—' }}</td>
+            <td style="color:var(--gold); font-weight:700;">KSH {{ br.total_cost | int }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {% if not all_borrow_requests %}
+    <div style="text-align:center; padding:3rem; color:var(--text2);">
+      <div style="font-size:3rem; margin-bottom:1rem;">&#128218;</div>
+      <h3 style="font-family:'Playfair Display',serif; color:var(--text);">No Borrow Requests Yet</h3>
+      <p>Borrow requests from users will appear here for your approval.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- USERS TAB -->
+  <div class="tab-panel" id="panel-users">
+    <div class="section-head">All Registered Users</div>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>School</th><th>Balance</th><th>Class/Phone</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for user in all_users %}
+          <tr>
+            <td><strong>{{ user.name }}</strong></td>
+            <td style="color:var(--text2);">{{ user.email }}</td>
+            <td>{% if user.role == 'student' %}<span class="badge badge-purple">Student</span>{% else %}<span class="badge badge-teal">Teacher</span>{% endif %}</td>
+            <td style="color:var(--text2); font-size:0.83rem;">{{ user.school or '&mdash;' }}</td>
+            <td style="color:var(--success); font-weight:700;">KSH {{ user.balance | int }}</td>
+            <td style="color:var(--text2); font-size:0.82rem;">{{ user.student_class or user.phone or '&mdash;' }}</td>
+            <td style="color:var(--text2); font-size:0.82rem;">{{ user.created_at.strftime('%d %b %Y') }}</td>
+            <td>{% if user.is_banned %}<span class="badge badge-red">Banned</span>{% else %}<span class="badge badge-green">Active</span>{% endif %}</td>
+            <td>
+              <form method="POST" action="{{ url_for('ban_user', user_id=user.id) }}" style="display:inline;">
+                <button type="submit" class="btn btn-sm btn-xs {% if user.is_banned %}btn-success{% else %}btn-danger{% endif %}">
+                  {% if user.is_banned %}Unban{% else %}Ban{% endif %}
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          {% if not all_users %}<tr><td colspan="9" style="text-align:center; color:var(--text2); padding:2rem;">No users yet.</td></tr>{% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- BOOKS TAB -->
+  <div class="tab-panel" id="panel-books">
+    <div class="add-book-form">
+      <div class="section-head">&#10133; Add New Book</div>
+      <form method="POST" action="{{ url_for('add_book') }}">
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Book Title</label><input type="text" name="title" class="form-control" placeholder="e.g. The Great Gatsby" required /></div>
+          <div class="form-group"><label class="form-label">Author</label><input type="text" name="author" class="form-control" placeholder="e.g. F. Scott Fitzgerald" required /></div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select name="category" class="form-control" required>
+              <option value="">Select Category</option>
+              <option value="sci-fi">Sci-Fi</option>
+              <option value="scientific">Scientific</option>
+              <option value="language">Language</option>
+              <option value="informational">Informational</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Number of Copies</label><input type="number" name="copies" class="form-control" value="5" min="1" max="100" /></div>
+          <div class="form-group" style="grid-column:1/-1;"><label class="form-label">Cover Image URL</label><input type="url" name="image_url" class="form-control" placeholder="https://covers.openlibrary.org/..." /></div>
+          <div class="form-group" style="grid-column:1/-1;"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="3" placeholder="Brief description..."></textarea></div>
+        </div>
+        <button type="submit" class="btn btn-gold"><i class="fas fa-plus"></i> Add Book</button>
+      </form>
+    </div>
+    <div class="section-head">All Books ({{ all_books|length }})</div>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Title</th><th>Author</th><th>Category</th><th>Copies</th><th>Available</th><th>Downloads</th><th>Added</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for book in all_books %}
+          <tr>
+            <td><strong>{{ book.title }}</strong></td>
+            <td style="color:var(--text2);">{{ book.author }}</td>
+            <td>
+              {% if book.category == 'sci-fi' %}<span class="badge badge-purple">Sci-Fi</span>
+              {% elif book.category == 'scientific' %}<span class="badge badge-teal">Scientific</span>
+              {% elif book.category == 'language' %}<span class="badge badge-green">Language</span>
+              {% else %}<span class="badge badge-red">Info</span>{% endif %}
+            </td>
+            <td>{{ book.total_copies }}</td>
+            <td style="font-weight:700; color:{% if book.available_copies > 0 %}var(--success){% else %}var(--danger){% endif %};">{{ book.available_copies }}</td>
+            <td>{{ book.download_count }}</td>
+            <td style="color:var(--text2); font-size:0.82rem;">{{ book.added_at.strftime('%d %b %Y') }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('remove_book', book_id=book.id) }}" onsubmit="return confirm('Remove this book?');">
+                <button type="submit" class="btn btn-danger btn-sm btn-xs">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          {% if not all_books %}<tr><td colspan="8" style="text-align:center; color:var(--text2); padding:2rem;">No books yet.</td></tr>{% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FRAUD ALERTS TAB -->
+  <div class="tab-panel" id="panel-fraud">
+    <div class="section-head">&#128680; Active Fraud Alerts</div>
+    {% if fraud_list %}
+      {% for alert in fraud_list %}
+      <div class="fraud-alert">
+        <div style="font-size:1.8rem;">&#9888;&#65039;</div>
+        <div class="fraud-info">
+          <div class="fraud-email">{{ alert.email_attempted }}</div>
+          <div class="fraud-meta">
+            <strong>{{ alert.attempts }}</strong> failed attempt{{ 's' if alert.attempts != 1 else '' }} &middot;
+            IP: {{ alert.ip_address or 'Unknown' }} &middot;
+            Last: {{ alert.last_attempt.strftime('%d %b %Y %H:%M') }}
+          </div>
+        </div>
+        <form method="POST" action="{{ url_for('resolve_fraud', alert_id=alert.id) }}">
+          <button type="submit" class="btn btn-success btn-sm">&#10003; Resolve</button>
+        </form>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div style="text-align:center; padding:3rem; color:var(--text2);">
+        <div style="font-size:3rem; margin-bottom:1rem;">&#9989;</div>
+        <h3 style="font-family:'Playfair Display',serif; color:var(--text);">No Active Alerts</h3>
+        <p>The system is secure. No suspicious login activity detected.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- LOGIN LOG TAB -->
+  <div class="tab-panel" id="panel-logins">
+    <div class="section-head">&#128273; Recent Login Activity</div>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>User</th><th>Action</th><th>Role</th><th>Time</th></tr></thead>
+        <tbody>
+          {% for log in recent_logins %}
+          <tr>
+            <td><strong>{{ log.user.name }}</strong><br><span style="color:var(--text2); font-size:0.78rem;">{{ log.user.email }}</span></td>
+            <td>
+              {% if log.action == 'login' %}<span class="badge badge-green">Login</span>
+              {% elif log.action == 'register' %}<span class="badge badge-teal">Register</span>
+              {% elif log.action == 'admin_login' %}<span class="badge badge-gold">Admin Login</span>
+              {% else %}<span class="badge">{{ log.action }}</span>{% endif %}
+            </td>
+            <td>
+              {% if log.user.role == 'student' %}<span class="badge badge-purple">Student</span>
+              {% elif log.user.role == 'teacher' %}<span class="badge badge-teal">Teacher</span>
+              {% else %}<span class="badge badge-gold">Admin</span>{% endif %}
+            </td>
+            <td style="color:var(--text2); font-size:0.83rem;">{{ log.timestamp.strftime('%d %b %Y, %H:%M') }}</td>
+          </tr>
+          {% endfor %}
+          {% if not recent_logins %}<tr><td colspan="4" style="text-align:center; color:var(--text2); padding:2rem;">No login activity yet.</td></tr>{% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /.admin-layout -->
+
+<script>
+  function switchTab(e, tab) {
+    document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+    document.querySelectorAll('.tab-btn').forEach(function(b)   { b.classList.remove('active'); });
+    var panel = document.getElementById('panel-' + tab);
+    if (panel) { panel.classList.add('active'); }
+    var btn = e.target;
+    while (btn && !btn.classList.contains('tab-btn')) { btn = btn.parentElement; }
+    if (btn) { btn.classList.add('active'); }
+    if (tab === 'analytics') {
+      if (window._trafficChart) { window._trafficChart.resize(); }
+      if (window._catChart)     { window._catChart.resize(); }
+    }
+  }
+
+  var hourLabels  = [];
+  for (var i = 0; i < 24; i++) { hourLabels.push(i + ':00'); }
+  var trafficData = {{ hourly | safe }};
+  var catLabels   = {{ categories | tojson }};
+  var catData     = {{ cat_counts | safe }};
+
+  window._trafficChart = new Chart(document.getElementById('trafficChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: hourLabels,
+      datasets: [{ label: 'Visits', data: trafficData, backgroundColor: 'rgba(240,180,41,0.5)', borderColor: 'rgba(240,180,41,1)', borderWidth: 1, borderRadius: 4 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#8fa3be', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: { ticks: { color: '#8fa3be', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' }, beginAtZero: true }
+      }
+    }
+  });
+
+  window._catChart = new Chart(document.getElementById('catChart').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: catLabels.map(function(c) { return c.charAt(0).toUpperCase() + c.slice(1); }),
+      datasets: [{ data: catData, backgroundColor: ['rgba(124,58,237,0.7)','rgba(0,180,216,0.7)','rgba(34,197,94,0.7)','rgba(239,68,68,0.7)'], borderColor: ['#7c3aed','#00b4d8','#22c55e','#ef4444'], borderWidth: 2 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { position: 'bottom', labels: { color: '#8fa3be', font: { size: 11 }, padding: 12 } } }
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block title %}My Wallet — EduLib Kenya{% endblock %}
+
+{% block extra_head %}
+<style>
+  .wallet-layout { max-width: 1000px; margin: 0 auto; padding: 2.5rem 2rem; }
+  .wallet-hero {
+    background: linear-gradient(135deg, rgba(240,180,41,0.12) 0%, rgba(0,180,216,0.06) 100%);
+    border: 1px solid rgba(240,180,41,0.2); border-radius: 18px;
+    padding: 2.5rem; margin-bottom: 2rem; display: flex;
+    align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap;
+  }
+  .wallet-balance-label { font-size: 0.82rem; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .wallet-balance-amount { font-family: 'Playfair Display', serif; font-size: 3.5rem; font-weight: 800; color: var(--gold); line-height: 1; }
+  .wallet-balance-currency { font-size: 1.2rem; color: var(--text2); vertical-align: super; }
+
+  .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+  .pricing-card {
+    border-radius: 16px; padding: 1.8rem; text-align: center;
+  }
+  .pricing-card.download-card {
+    background: rgba(240,180,41,0.06); border: 1.5px solid rgba(240,180,41,0.2);
+  }
+  .pricing-card.read-card {
+    background: rgba(0,180,216,0.06); border: 1.5px solid rgba(0,180,216,0.2);
+  }
+  .pricing-icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+  .pricing-price { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 800; }
+  .pricing-card.download-card .pricing-price { color: var(--gold); }
+  .pricing-card.read-card .pricing-price { color: var(--teal); }
+  .pricing-label { font-weight: 700; margin-bottom: 0.5rem; font-size: 1.05rem; }
+  .pricing-features { color: var(--text2); font-size: 0.85rem; line-height: 1.7; }
+
+  .topup-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; }
+  .method-tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+  .method-tab {
+    flex: 1; padding: 12px; background: var(--bg3); border: 1.5px solid var(--border);
+    border-radius: 10px; color: var(--text2); font-weight: 700; font-size: 0.85rem;
+    cursor: pointer; text-align: center; transition: all 0.2s; border-bottom: none;
+  }
+  .method-tab.active { border-color: var(--success); color: var(--success); background: rgba(34,197,94,0.08); }
+  .method-tab input[type="radio"] { display: none; }
+
+  .amount-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1rem; }
+  .amount-btn {
+    padding: 10px; background: var(--bg3); border: 1.5px solid var(--border);
+    border-radius: 8px; color: var(--text2); font-weight: 700; cursor: pointer;
+    font-family: 'Nunito', sans-serif; font-size: 0.85rem; transition: all 0.2s;
+  }
+  .amount-btn:hover, .amount-btn.selected { border-color: var(--gold); color: var(--gold); background: rgba(240,180,41,0.08); }
+
+  .active-subs { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; }
+  .sub-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .sub-item:last-child { border-bottom: none; }
+  .sub-book { font-weight: 700; margin-bottom: 2px; }
+  .sub-meta { color: var(--text2); font-size: 0.8rem; }
+
+  .progress-bar { height: 4px; background: var(--bg3); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--teal)); border-radius: 2px; }
+
+  .deposit-history { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; }
+
+  @media (max-width: 600px) { .pricing-grid { grid-template-columns: 1fr; } .amount-grid { grid-template-columns: repeat(2,1fr); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wallet-layout">
+  <h1 style="font-size:2rem; margin-bottom:0.3rem;">💳 My Wallet</h1>
+  <p style="color:var(--text2); margin-bottom:1.5rem;">Manage your balance and book subscriptions</p>
+
+  <!-- BALANCE HERO -->
+  <div class="wallet-hero">
+    <div>
+      <div class="wallet-balance-label">Available Balance</div>
+      <div>
+        <span class="wallet-balance-currency">KSH</span>
+        <span class="wallet-balance-amount">{{ "%.0f"|format(current_user.balance) }}</span>
+      </div>
+      <div style="color:var(--text2); font-size:0.85rem; margin-top:10px;">
+        {{ active_txns|length }} active subscription{{ 's' if active_txns|length != 1 }}
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; flex-direction:column; text-align:right;">
+      <span style="font-size:0.82rem; color:var(--text2);">
+        <i class="fas fa-user-graduate"></i> {{ current_user.name }}
+      </span>
+      <span style="font-size:0.82rem; color:var(--text2);">
+        <i class="fas fa-school"></i> {{ current_user.school or 'N/A' }}
+      </span>
+      <span class="badge badge-gold">{{ current_user.role.title() }}</span>
+    </div>
+  </div>
+
+  <!-- PRICING INFO -->
+  <div class="pricing-grid">
+    <div class="pricing-card download-card">
+      <div class="pricing-icon">📥</div>
+      <div class="pricing-price">KSH 50</div>
+      <div class="pricing-label">Download Access</div>
+      <div class="pricing-features">
+        ✓ Read offline anytime<br>
+        ✓ Valid for 29 days<br>
+        ✓ Download to your device<br>
+        ✓ No internet needed
+      </div>
+    </div>
+    <div class="pricing-card read-card">
+      <div class="pricing-icon">📖</div>
+      <div class="pricing-price">KSH 25</div>
+      <div class="pricing-label">Online Reading</div>
+      <div class="pricing-features">
+        ✓ Read in browser<br>
+        ✓ Valid for 10 days<br>
+        ✓ Instant access<br>
+        ✗ Requires internet
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP UP FORM -->
+  <div class="topup-card">
+    <h3 style="font-size:1.2rem; margin-bottom:0.3rem; font-family:'Playfair Display', serif;">Top Up Your Wallet</h3>
+    <p style="color:var(--text2); font-size:0.87rem; margin-bottom:1.5rem;">Add money via M-Pesa, Airtel Money, or other methods</p>
+
+    <form method="POST" action="{{ url_for('subscription') }}">
+      <div class="form-group">
+        <label class="form-label">Payment Method</label>
+        <div class="method-tabs">
+          <label class="method-tab active" id="tab-mpesa">
+            <input type="radio" name="method" value="mpesa" checked onchange="switchMethod(this)">
+            🟢 M-Pesa
+          </label>
+          <label class="method-tab" id="tab-airtel">
+            <input type="radio" name="method" value="airtel" onchange="switchMethod(this)">
+            🔴 Airtel Money
+          </label>
+          <label class="method-tab" id="tab-bank">
+            <input type="radio" name="method" value="bank" onchange="switchMethod(this)">
+            🏦 Bank Transfer
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Quick Amount (KSH)</label>
+        <div class="amount-grid">
+          <button type="button" class="amount-btn" onclick="setAmount(25)">25</button>
+          <button type="button" class="amount-btn" onclick="setAmount(50)">50</button>
+          <button type="button" class="amount-btn" onclick="setAmount(100)">100</button>
+          <button type="button" class="amount-btn" onclick="setAmount(200)">200</button>
+          <button type="button" class="amount-btn" onclick="setAmount(300)">300</button>
+          <button type="button" class="amount-btn" onclick="setAmount(500)">500</button>
+          <button type="button" class="amount-btn" onclick="setAmount(1000)">1,000</button>
+          <button type="button" class="amount-btn" onclick="setAmount(2000)">2,000</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Amount (KSH)</label>
+        <input type="number" name="amount" id="amount-input" class="form-control" placeholder="Enter amount" min="10" required/>
+      </div>
+      <div class="form-group" id="phone-group">
+        <label class="form-label">Phone Number</label>
+        <input type="tel" name="phone" class="form-control" placeholder="+254 7XX XXX XXX"/>
+      </div>
+
+      <button type="submit" class="btn btn-gold" style="width:100%; justify-content:center; padding:14px;">
+        <i class="fas fa-plus-circle"></i> Add Money to Wallet
+      </button>
+    </form>
+  </div>
+
+  <!-- ACTIVE SUBSCRIPTIONS -->
+  {% if active_txns %}
+  <div class="active-subs">
+    <h3 style="font-size:1.1rem; margin-bottom:1.2rem; font-family:'Playfair Display', serif;">📋 Active Subscriptions</h3>
+    {% for txn in active_txns %}
+    {# days remaining calculation #}
+    <div class="sub-item">
+      <div>
+        <div class="sub-book">{{ txn.book.title }}</div>
+        <div class="sub-meta">
+          {% if txn.transaction_type == 'download' %}📥 Download{% else %}📖 Online Read{% endif %}
+          · KSH {{ txn.amount|int }} · Expires {{ txn.expires_at.strftime('%d %b %Y') }}
+        </div>
+      </div>
+      <div>
+        <span class="badge badge-green">Active</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- DEPOSIT HISTORY -->
+  {% if deposits %}
+  <div class="deposit-history">
+    <h3 style="font-size:1.1rem; margin-bottom:1.2rem; font-family:'Playfair Display', serif;">💰 Recent Top-Ups</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for dep in deposits %}
+          <tr>
+            <td>{{ dep.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+            <td>
+              {% if dep.method == 'mpesa' %}🟢 M-Pesa
+              {% elif dep.method == 'airtel' %}🔴 Airtel
+              {% else %}🏦 Bank{% endif %}
+            </td>
+            <td style="color:var(--success); font-weight:700;">+ KSH {{ dep.amount|int }}</td>
+            <td><span class="badge badge-green">{{ dep.status.title() }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  function setAmount(val) {
+    document.getElementById('amount-input').value = val;
+    document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('selected'));
+    event.target.classList.add('selected');
+  }
+  function switchMethod(radio) {
+    document.querySelectorAll('.method-tab').forEach(t => t.classList.remove('active'));
+    radio.closest('.method-tab').classList.add('active');
+    const bankGroup = document.getElementById('phone-group');
+    bankGroup.style.display = radio.value === 'bank' ? 'none' : 'block';
+  }
+</script>
+{% endblock %}

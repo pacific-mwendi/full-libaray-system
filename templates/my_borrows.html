@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block title %}My Borrowed Books — EduLib Kenya{% endblock %}
+
+{% block extra_head %}
+<style>
+  .borrows-layout { max-width: 900px; margin: 0 auto; padding: 2rem; }
+
+  .borrow-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.2rem;
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    gap: 1.2rem;
+    align-items: start;
+    transition: border-color 0.2s;
+  }
+  .borrow-card.status-approved  { border-color: rgba(34,197,94,0.3); }
+  .borrow-card.status-pending   { border-color: rgba(245,158,11,0.3); }
+  .borrow-card.status-returned  { border-color: rgba(255,255,255,0.06); opacity: 0.75; }
+  .borrow-card.status-rejected  { border-color: rgba(239,68,68,0.3); opacity: 0.75; }
+  .borrow-card.card-overdue     { border-color: rgba(239,68,68,0.55) !important; }
+
+  .borrow-cover {
+    width: 80px; height: 110px; object-fit: cover;
+    border-radius: 8px; background: var(--bg3);
+  }
+  .borrow-cover-ph {
+    width: 80px; height: 110px; border-radius: 8px; background: var(--bg3);
+    display: flex; align-items: center; justify-content: center; font-size: 2rem;
+  }
+
+  .borrow-info-title  { font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 3px; }
+  .borrow-info-author { color: var(--text2); font-size: 0.83rem; margin-bottom: 10px; }
+
+  .borrow-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 0.82rem; }
+  .meta-pill { background: var(--bg3); border-radius: 20px; padding: 3px 10px; color: var(--text2); }
+  .meta-pill strong { color: var(--text); }
+
+  .charge-summary {
+    font-size: 0.82rem; background: var(--bg3);
+    border-radius: 10px; padding: 10px 12px; margin-top: 8px;
+  }
+  .charge-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .charge-row.total-row { margin-bottom: 0; border-top: 1px solid var(--border); padding-top: 4px; }
+  .charge-lbl { color: var(--text2); }
+
+  .overdue-warning {
+    background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25);
+    border-radius: 8px; padding: 8px 12px; font-size: 0.82rem;
+    color: var(--danger); font-weight: 700; margin-top: 8px;
+  }
+
+  .borrow-actions { display: flex; flex-direction: column; gap: 8px; min-width: 140px; text-align: right; }
+
+  .status-badge {
+    display: inline-block; padding: 5px 12px; border-radius: 20px;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px;
+  }
+  .sb-pending  { background: rgba(245,158,11,0.15); color: var(--warning); }
+  .sb-approved { background: rgba(34,197,94,0.15);  color: var(--success); }
+  .sb-returned { background: rgba(255,255,255,0.08); color: var(--text2);  }
+  .sb-rejected { background: rgba(239,68,68,0.15);  color: var(--danger);  }
+  .sb-overdue  {
+    background: rgba(239,68,68,0.2); color: var(--danger);
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.55; } }
+
+  .empty-state { text-align: center; padding: 4rem 2rem; color: var(--text2); }
+  .empty-state .icon { font-size: 4rem; margin-bottom: 1rem; }
+
+  @media (max-width: 620px) {
+    .borrow-card    { grid-template-columns: 1fr; }
+    .borrow-actions { text-align: left; flex-direction: row; flex-wrap: wrap; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="borrows-layout">
+
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+    <div>
+      <h1 style="font-family:'Playfair Display',serif; font-size:1.9rem; margin-bottom:4px;">
+        &#128218; My Borrowed Books
+      </h1>
+      <p style="color:var(--text2); font-size:0.9rem;">Track your physical book loans and return them when done.</p>
+    </div>
+    <a href="{{ url_for('books') }}" class="btn btn-outline">
+      <i class="fas fa-search"></i> Browse Books
+    </a>
+  </div>
+
+  <!-- SUMMARY PILLS -->
+  {% if borrows %}
+    {% set pending_count  = [] %}
+    {% set approved_count = [] %}
+    {% set returned_count = [] %}
+    {% set rejected_count = [] %}
+    {% for b in borrows %}
+      {% if b.status == 'pending'  %}{% set _ = pending_count.append(1)  %}{% endif %}
+      {% if b.status == 'approved' %}{% set _ = approved_count.append(1) %}{% endif %}
+      {% if b.status == 'returned' %}{% set _ = returned_count.append(1) %}{% endif %}
+      {% if b.status == 'rejected' %}{% set _ = rejected_count.append(1) %}{% endif %}
+    {% endfor %}
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:1.5rem;">
+      {% if pending_count|length > 0 %}
+      <div style="background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.2); border-radius:20px; padding:6px 14px; font-size:0.82rem; font-weight:700; color:var(--warning);">
+        &#9203; {{ pending_count|length }} Pending
+      </div>
+      {% endif %}
+      {% if approved_count|length > 0 %}
+      <div style="background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.2); border-radius:20px; padding:6px 14px; font-size:0.82rem; font-weight:700; color:var(--success);">
+        &#10003; {{ approved_count|length }} Active
+      </div>
+      {% endif %}
+      {% if returned_count|length > 0 %}
+      <div style="background:rgba(255,255,255,0.06); border:1px solid var(--border); border-radius:20px; padding:6px 14px; font-size:0.82rem; font-weight:700; color:var(--text2);">
+        &#8617; {{ returned_count|length }} Returned
+      </div>
+      {% endif %}
+      {% if rejected_count|length > 0 %}
+      <div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.2); border-radius:20px; padding:6px 14px; font-size:0.82rem; font-weight:700; color:var(--danger);">
+        &#10007; {{ rejected_count|length }} Rejected
+      </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <!-- BORROW CARDS -->
+  {% if borrows %}
+    {% for b in borrows %}
+    {% set is_overdue = (b.status == 'approved' and b.due_date is not none and now > b.due_date) %}
+    <div class="borrow-card status-{{ b.status }}{% if is_overdue %} card-overdue{% endif %}">
+
+      <!-- COVER -->
+      <div>
+        {% if b.book and b.book.image_url %}
+          <img src="{{ b.book.image_url }}" class="borrow-cover"
+               alt="{{ b.book.title }}"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="borrow-cover-ph" style="display:none;">&#128214;</div>
+        {% else %}
+          <div class="borrow-cover-ph">&#128214;</div>
+        {% endif %}
+      </div>
+
+      <!-- INFO -->
+      <div>
+        <div class="borrow-info-title">{{ b.book.title if b.book else 'Unknown Book' }}</div>
+        <div class="borrow-info-author">by {{ b.book.author if b.book else 'Unknown Author' }}</div>
+
+        <div class="borrow-meta">
+          {% if b.requested_at %}
+          <span class="meta-pill">Requested: <strong>{{ b.requested_at.strftime('%d %b %Y') }}</strong></span>
+          {% endif %}
+          {% if b.approved_at %}
+          <span class="meta-pill">Approved: <strong>{{ b.approved_at.strftime('%d %b %Y') }}</strong></span>
+          {% endif %}
+          {% if b.due_date %}
+          <span class="meta-pill" {% if is_overdue %}style="color:var(--danger);"{% endif %}>
+            Due: <strong>{{ b.due_date.strftime('%d %b %Y') }}</strong>
+          </span>
+          {% endif %}
+          {% if b.returned_at %}
+          <span class="meta-pill">Returned: <strong>{{ b.returned_at.strftime('%d %b %Y') }}</strong></span>
+          {% endif %}
+          {% if b.duration_days %}
+          <span class="meta-pill">Duration: <strong>{{ b.duration_days }} days</strong></span>
+          {% endif %}
+        </div>
+
+        {% if b.admin_note %}
+        <div style="font-size:0.82rem; color:var(--text2); background:var(--bg3); border-radius:8px; padding:8px 12px; margin-bottom:8px;">
+          <i class="fas fa-comment" style="color:var(--teal);"></i>
+          <em>Admin note: {{ b.admin_note }}</em>
+        </div>
+        {% endif %}
+
+        <!-- Charge summary for approved or returned -->
+        {% if b.status == 'approved' or b.status == 'returned' %}
+        <div class="charge-summary">
+          <div class="charge-row">
+            <span class="charge-lbl">Upfront fee paid</span>
+            <span style="color:var(--gold); font-weight:700;">KSH {{ b.borrow_fee_paid | int }}</span>
+          </div>
+          {% if b.status == 'approved' %}
+          <div class="charge-row">
+            <span class="charge-lbl">Days held so far</span>
+            <span style="font-weight:700;">{{ b.days_held }} days</span>
+          </div>
+          <div class="charge-row">
+            <span class="charge-lbl">Est. daily charge (on return)</span>
+            <span style="font-weight:700;">KSH {{ b.daily_charge | int }}</span>
+          </div>
+          {% if is_overdue %}
+          <div class="charge-row">
+            <span class="charge-lbl" style="color:var(--danger);">Overdue penalty so far</span>
+            <span style="color:var(--danger); font-weight:700;">+KSH {{ b.overdue_charge | int }}</span>
+          </div>
+          {% endif %}
+          <div class="charge-row total-row">
+            <span class="charge-lbl">Est. total on return</span>
+            <span style="color:var(--gold); font-weight:700;">
+              KSH {{ (b.borrow_fee_paid + b.daily_charge + b.overdue_charge) | int }}
+            </span>
+          </div>
+          {% else %}
+          <div class="charge-row">
+            <span class="charge-lbl">Days held</span>
+            <span style="font-weight:700;">{{ b.days_held }} days</span>
+          </div>
+          <div class="charge-row">
+            <span class="charge-lbl">Extra charged on return</span>
+            <span style="font-weight:700;">KSH {{ b.extra_charged | int }}</span>
+          </div>
+          <div class="charge-row total-row">
+            <span class="charge-lbl"><strong>Total paid</strong></span>
+            <span style="color:var(--gold); font-weight:700;">KSH {{ b.total_cost | int }}</span>
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% if is_overdue %}
+        <div class="overdue-warning">
+          &#9888;&#65039; OVERDUE! You are {{ b.days_overdue }} day{{ 's' if b.days_overdue != 1 else '' }} past the due date.
+          Penalty: KSH {{ overdue_rate }}/day. Return immediately to stop charges.
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="borrow-actions">
+        {% if is_overdue %}
+          <span class="status-badge sb-overdue">&#9888; OVERDUE</span>
+        {% elif b.status == 'pending' %}
+          <span class="status-badge sb-pending">&#9203; Awaiting Approval</span>
+        {% elif b.status == 'approved' %}
+          <span class="status-badge sb-approved">&#10003; Active</span>
+        {% elif b.status == 'returned' %}
+          <span class="status-badge sb-returned">&#8617; Returned</span>
+        {% elif b.status == 'rejected' %}
+          <span class="status-badge sb-rejected">&#10007; Rejected</span>
+        {% endif %}
+
+        {% if b.status == 'approved' %}
+        <form method="POST" action="{{ url_for('return_book', borrow_id=b.id) }}"
+              onsubmit="return confirm('Return \'{{ b.book.title if b.book else 'this book' }}\'?\n\nYou will be charged for {{ b.days_held }} day(s) held + any overdue fees.');">
+          <button type="submit" class="btn btn-sm btn-success" style="width:100%;">
+            <i class="fas fa-undo"></i> Return Book
+          </button>
+        </form>
+        {% elif b.status == 'pending' %}
+        <p style="font-size:0.78rem; color:var(--text2); text-align:center; margin-top:4px;">
+          Admin will review soon.
+        </p>
+        {% elif b.status == 'rejected' %}
+        <a href="{{ url_for('borrow_book', book_id=b.book_id) }}" class="btn btn-sm btn-outline" style="font-size:0.75rem; text-decoration:none; width:100%; justify-content:center;">
+          Try Again
+        </a>
+        {% endif %}
+      </div>
+
+    </div>
+    {% endfor %}
+
+  {% else %}
+    <div class="empty-state">
+      <div class="icon">&#128218;</div>
+      <h2 style="font-family:'Playfair Display',serif; color:var(--text); margin-bottom:0.5rem;">No Borrowed Books Yet</h2>
+      <p style="margin-bottom:1.5rem;">Browse the library and borrow a physical book to get started.</p>
+      <a href="{{ url_for('books') }}" class="btn btn-gold">
+        <i class="fas fa-search"></i> Browse Books
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

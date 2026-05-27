@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Browse Books — EduLib Kenya{% endblock %}
+
+{% block extra_head %}
+<style>
+  .page-header {
+    padding: 2.5rem 2rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: radial-gradient(ellipse 60% 80% at 10% 50%, rgba(0,100,200,0.07) 0%, transparent 60%);
+  }
+  .page-header-inner { max-width: 1200px; margin: 0 auto; }
+  .page-title { font-size: 2rem; margin-bottom: 0.3rem; }
+  .page-subtitle { color: var(--text2); font-size: 0.9rem; margin-bottom: 1.4rem; }
+
+  .search-bar { display: flex; gap: 10px; max-width: 600px; }
+  .search-input {
+    flex: 1; padding: 11px 16px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem; transition: border-color 0.2s;
+  }
+  .search-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(240,180,41,0.1); }
+  .search-input::placeholder { color: var(--text2); opacity: 0.5; }
+  .search-btn {
+    padding: 11px 20px; background: var(--gold); border: none; border-radius: 10px;
+    color: #000; font-weight: 700; cursor: pointer; font-size: 0.9rem;
+    font-family: 'Nunito', sans-serif; transition: all 0.2s;
+  }
+  .search-btn:hover { background: #c78a00; }
+
+  .books-layout { display: flex; gap: 2rem; max-width: 1200px; margin: 0 auto; padding: 2rem; }
+  .sidebar { width: 220px; flex-shrink: 0; }
+  .sidebar-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text2); font-weight: 700; margin-bottom: 10px; }
+  .filter-link {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 12px; border-radius: 8px; text-decoration: none;
+    color: var(--text2); font-weight: 600; font-size: 0.88rem;
+    transition: all 0.2s; margin-bottom: 4px;
+  }
+  .filter-link:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+  .filter-link.active { background: rgba(240,180,41,0.1); color: var(--gold); }
+  .filter-count { font-size: 0.75rem; background: var(--bg3); padding: 2px 8px; border-radius: 20px; }
+
+  .books-main { flex: 1; min-width: 0; }
+  .books-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; }
+  .books-count { color: var(--text2); font-size: 0.88rem; }
+
+  .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 1.1rem; }
+
+  /* Book card now has relative positioning for hover actions */
+  .book-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    transition: all 0.25s; text-decoration: none; display: flex;
+    flex-direction: column;
+  }
+  .book-card:hover { transform: translateY(-6px); box-shadow: 0 12px 40px rgba(0,0,0,0.5); border-color: rgba(240,180,41,0.3); }
+  .book-card-img { width: 100%; height: 200px; object-fit: cover; background: var(--bg3); display: block; }
+  .book-card-img-placeholder { width: 100%; height: 200px; display: flex; align-items: center; justify-content: center; font-size: 3rem; background: var(--bg3); }
+  .book-card-body { padding: 0.9rem 1rem 1rem; flex: 1; display: flex; flex-direction: column; }
+  .book-card-category { font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 5px; display: inline-block; }
+  .cat-scifi, .cat-sci-fi { color: var(--sci-fi); }
+  .cat-scientific { color: var(--teal); }
+  .cat-language { color: var(--success); }
+  .cat-informational { color: #f87171; }
+  .book-card-title { font-family: 'Playfair Display', serif; font-size: 0.95rem; color: var(--text); margin-bottom: 3px; line-height: 1.3; }
+  .book-card-author { color: var(--text2); font-size: 0.78rem; margin-bottom: 8px; }
+  .book-card-meta { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+  .book-card-actions { margin-top: auto; display: flex; flex-direction: column; gap: 5px; }
+
+  .btn-borrow {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 7px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--gold), #c78a00); color: #000;
+    border: none; cursor: pointer; font-family: 'Nunito', sans-serif;
+    text-decoration: none; transition: all 0.2s; width: 100%;
+  }
+  .btn-borrow:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(240,180,41,0.35); }
+
+  .btn-view {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 600;
+    background: transparent; color: var(--text2); border: 1px solid var(--border);
+    cursor: pointer; font-family: 'Nunito', sans-serif;
+    text-decoration: none; transition: all 0.2s; width: 100%;
+  }
+  .btn-view:hover { border-color: var(--gold); color: var(--gold); }
+
+  .avail-badge {
+    font-size: 0.7rem; padding: 2px 7px; border-radius: 20px;
+    font-weight: 700;
+  }
+  .avail-yes { color: var(--success); background: rgba(34,197,94,0.1); }
+  .avail-no  { color: var(--danger);  background: rgba(239,68,68,0.1);  }
+
+  .empty-state { text-align: center; padding: 4rem 2rem; color: var(--text2); }
+  .empty-state i { font-size: 3rem; margin-bottom: 1rem; display: block; }
+  .empty-state h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--text); margin-bottom: 0.5rem; }
+
+  @media (max-width: 700px) { .books-layout { flex-direction: column; } .sidebar { width: 100%; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-inner">
+    <h1 class="page-title">&#128218; Browse Books</h1>
+    <p class="page-subtitle">
+      {{ books|length }} book{{ 's' if books|length != 1 }} found
+      {% if selected_cat != 'all' %} in <strong style="color:var(--gold)">{{ selected_cat.title() }}</strong>{% endif %}
+      {% if search %} matching "<strong>{{ search }}</strong>"{% endif %}
+    </p>
+    <form method="GET" action="{{ url_for('books') }}" class="search-bar">
+      {% if selected_cat != 'all' %}<input type="hidden" name="category" value="{{ selected_cat }}"/>{% endif %}
+      <input type="text" name="search" class="search-input" placeholder="&#128269;  Search by title or author..." value="{{ search }}"/>
+      <button type="submit" class="search-btn"><i class="fas fa-search"></i></button>
+    </form>
+  </div>
+</div>
+
+<div class="books-layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">Categories</div>
+    <a href="{{ url_for('books') }}" class="filter-link {% if selected_cat == 'all' %}active{% endif %}">
+      &#128218; All Books <span class="filter-count">{{ cat_counts.values()|sum }}</span>
+    </a>
+    {% set cat_icons = {'sci-fi':'🚀','scientific':'🔬','language':'🌐','informational':'💡'} %}
+    {% for cat in categories %}
+    <a href="{{ url_for('books', category=cat) }}" class="filter-link {% if selected_cat == cat %}active{% endif %}">
+      {{ cat_icons[cat] }} {{ cat.title() }} <span class="filter-count">{{ cat_counts[cat] }}</span>
+    </a>
+    {% endfor %}
+
+    <div style="margin-top:1.5rem;">
+      <a href="{{ url_for('my_borrows') }}" style="display:block; text-align:center; padding:10px 14px; background:rgba(240,180,41,0.08); border:1px solid rgba(240,180,41,0.2); border-radius:10px; color:var(--gold); font-weight:700; font-size:0.85rem; text-decoration:none;">
+        &#128218; My Borrowed Books
+      </a>
+    </div>
+  </aside>
+
+  <div class="books-main">
+    {% if books %}
+    <div class="books-top">
+      <span class="books-count">Showing <strong>{{ books|length }}</strong> available books</span>
+    </div>
+    <div class="books-grid">
+      {% for book in books %}
+      <div class="book-card">
+        <a href="{{ url_for('book_detail', book_id=book.id) }}" style="text-decoration:none; display:block;">
+          {% if book.image_url %}
+            <img src="{{ book.image_url }}" class="book-card-img" alt="{{ book.title }}"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="book-card-img-placeholder" style="display:none;">&#128214;</div>
+          {% else %}
+            <div class="book-card-img-placeholder">&#128214;</div>
+          {% endif %}
+        </a>
+        <div class="book-card-body">
+          <span class="book-card-category cat-{{ book.category.replace('-','') }}">{{ book.category.upper() }}</span>
+          <a href="{{ url_for('book_detail', book_id=book.id) }}" style="text-decoration:none;">
+            <div class="book-card-title">{{ book.title }}</div>
+          </a>
+          <div class="book-card-author">{{ book.author }}</div>
+          <div class="book-card-meta">
+            {% if book.available_copies > 0 %}
+              <span class="avail-badge avail-yes">&#10003; {{ book.available_copies }} available</span>
+            {% else %}
+              <span class="avail-badge avail-no">&#10007; All lent</span>
+            {% endif %}
+          </div>
+          <div style="display:flex; gap:5px; margin-bottom:8px; flex-wrap:wrap;">
+            <span style="font-size:0.7rem; color:var(--gold); background:rgba(240,180,41,0.1); padding:2px 7px; border-radius:20px;">KSH 50 DL</span>
+            <span style="font-size:0.7rem; color:var(--teal); background:rgba(0,180,216,0.1); padding:2px 7px; border-radius:20px;">KSH 25 Read</span>
+            <span style="font-size:0.7rem; color:#a78bfa; background:rgba(124,58,237,0.1); padding:2px 7px; border-radius:20px;">KSH 75 Borrow</span>
+          </div>
+          <div class="book-card-actions">
+            {% if book.available_copies > 0 %}
+              <a href="{{ url_for('borrow_book', book_id=book.id) }}" class="btn-borrow">
+                &#128218; Borrow Physical Copy
+              </a>
+            {% else %}
+              <span style="text-align:center; font-size:0.75rem; color:var(--danger); padding:6px; background:rgba(239,68,68,0.08); border-radius:8px;">
+                &#10007; No copies available
+              </span>
+            {% endif %}
+            <a href="{{ url_for('book_detail', book_id=book.id) }}" class="btn-view">
+              <i class="fas fa-eye"></i> View Details
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-book-open"></i>
+      <h3>No Books Found</h3>
+      <p>Try a different search term or browse another category.</p>
+      <a href="{{ url_for('books') }}" class="btn btn-outline" style="margin-top:1rem; display:inline-flex;">Clear Filters</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

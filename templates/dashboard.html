@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | EduLib Kenya{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; flex-wrap:wrap; gap:1rem;">
+        <div>
+            <h1 class="section-title">
+                <i class="fa-solid fa-chart-line"></i>
+                Library Dashboard
+            </h1>
+            <p class="section-subtitle">
+                Welcome back. Manage books, members and activity in one place.
+            </p>
+        </div>
+
+        <div>
+            <a href="/books" class="btn btn-gold">
+                <i class="fa-solid fa-book"></i>
+                Browse Books
+            </a>
+        </div>
+    </div>
+
+
+    <!-- Stats -->
+    <div class="grid grid-4">
+
+        <div class="stat-card card-hover">
+            <div class="badge badge-gold">
+                <i class="fa-solid fa-book"></i>
+                Total Books
+            </div>
+            <div class="stat-value">
+                {{ total_books|default(245) }}
+            </div>
+            <div class="stat-label">
+                Books in Library
+            </div>
+        </div>
+
+        <div class="stat-card card-hover">
+            <div class="badge badge-green">
+                <i class="fa-solid fa-users"></i>
+                Members
+            </div>
+            <div class="stat-value">
+                {{ total_members|default(83) }}
+            </div>
+            <div class="stat-label">
+                Active Users
+            </div>
+        </div>
+
+        <div class="stat-card card-hover">
+            <div class="badge badge-teal">
+                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                Borrowed
+            </div>
+            <div class="stat-value">
+                {{ borrowed_books|default(31) }}
+            </div>
+            <div class="stat-label">
+                Borrowed Books
+            </div>
+        </div>
+
+        <div class="stat-card card-hover">
+            <div class="badge badge-red">
+                <i class="fa-solid fa-clock"></i>
+                Overdue
+            </div>
+            <div class="stat-value">
+                {{ overdue_books|default(4) }}
+            </div>
+            <div class="stat-label">
+                Late Returns
+            </div>
+        </div>
+
+    </div>
+
+
+    <hr class="divider">
+
+
+    <div class="grid grid-2">
+
+        <!-- Recent Activity -->
+
+        <div class="card">
+
+            <h2 style="margin-bottom:1rem;">
+                <i class="fa-solid fa-bolt"></i>
+                Recent Activity
+            </h2>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>John</td>
+                            <td>Borrowed Physics Book</td>
+                            <td>
+                                <span class="badge badge-green">
+                                    Complete
+                                </span>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Sarah</td>
+                            <td>Returned Mathematics Book</td>
+                            <td>
+                                <span class="badge badge-teal">
+                                    Returned
+                                </span>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>David</td>
+                            <td>Late Return</td>
+                            <td>
+                                <span class="badge badge-red">
+                                    Overdue
+                                </span>
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- Quick Actions -->
+
+        <div class="card">
+
+            <h2 style="margin-bottom:1rem;">
+                <i class="fa-solid fa-layer-group"></i>
+                Quick Actions
+            </h2>
+
+            <div style="display:grid; gap:1rem;">
+
+                <a href="/books" class="btn btn-outline">
+                    <i class="fa-solid fa-book-open"></i>
+                    View Books
+                </a>
+
+                <a href="/admin" class="btn btn-outline">
+                    <i class="fa-solid fa-user-shield"></i>
+                    Admin Panel
+                </a>
+
+                <a href="/subscription" class="btn btn-outline">
+                    <i class="fa-solid fa-crown"></i>
+                    Subscription
+                </a>
+
+                <a href="/" class="btn btn-outline">
+                    <i class="fa-solid fa-house"></i>
+                    Home
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <hr class="divider">
+
+
+    <div class="card">
+
+        <h2 style="margin-bottom:1rem;">
+            <i class="fa-solid fa-fire"></i>
+            Popular Books
+        </h2>
+
+        <div class="grid grid-4">
+
+            {% for i in range(4) %}
+
+            <div class="book-card">
+
+                <div class="book-card-img-placeholder">
+                    📚
+                </div>
+
+                <div class="book-card-body">
+
+                    <div class="book-card-category cat-scientific">
+                        Science
+                    </div>
+
+                    <div class="book-card-title">
+                        Advanced Learning Book
+                    </div>
+
+                    <div class="book-card-author">
+                        Author Name
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

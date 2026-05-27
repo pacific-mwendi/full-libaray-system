@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} — EduLib Kenya{% endblock %}
+
+{% block extra_head %}
+<style>
+  .detail-layout {
+    max-width: 1100px; margin: 0 auto; padding: 2.5rem 2rem;
+    display: grid; grid-template-columns: 280px 1fr; gap: 3rem;
+  }
+  .book-cover { position: sticky; top: 90px; align-self: start; }
+  .cover-img {
+    width: 100%; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    aspect-ratio: 2/3; object-fit: cover; background: var(--bg3);
+  }
+  .cover-placeholder {
+    width: 100%; aspect-ratio: 2/3; border-radius: 12px;
+    background: var(--bg3); display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+  }
+  .book-info-section { padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+  .book-cat-tag {
+    display: inline-block; padding: 4px 14px; border-radius: 20px;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .tag-scifi, .tag-sci-fi { background: rgba(124,58,237,0.15); color: #a78bfa; }
+  .tag-scientific { background: rgba(0,180,216,0.15); color: var(--teal); }
+  .tag-language { background: rgba(34,197,94,0.15); color: var(--success); }
+  .tag-informational { background: rgba(239,68,68,0.15); color: #f87171; }
+  .book-title-main { font-size: 2.2rem; line-height: 1.15; margin-bottom: 0.5rem; }
+  .book-author-main { color: var(--text2); font-size: 1rem; }
+
+  .access-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.2rem; }
+  .access-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.4rem 1.2rem; text-align: center;
+  }
+  .access-card.download { border-color: rgba(240,180,41,0.2); }
+  .access-card.read     { border-color: rgba(0,180,216,0.2); }
+  .access-price { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 800; margin-bottom: 4px; }
+  .access-card.download .access-price { color: var(--gold); }
+  .access-card.read     .access-price { color: var(--teal); }
+  .access-desc  { color: var(--text2); font-size: 0.8rem; margin-bottom: 1rem; line-height: 1.5; }
+  .access-active { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); border-radius: 8px; padding: 8px; font-size: 0.82rem; color: var(--success); font-weight: 700; }
+
+  /* BORROW CARD */
+  .borrow-card-detail {
+    background: var(--card);
+    border: 2px solid rgba(240,180,41,0.3);
+    border-radius: 14px;
+    padding: 1.4rem 1.2rem;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+  .borrow-card-detail .access-price { color: var(--gold); }
+
+  .borrow-status-box {
+    border-radius: 10px; padding: 12px 16px; font-size: 0.87rem; font-weight: 600;
+    margin-bottom: 1rem;
+  }
+  .borrow-status-pending  { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.25); color: var(--warning); }
+  .borrow-status-approved { background: rgba(34,197,94,0.1);  border: 1px solid rgba(34,197,94,0.25);  color: var(--success); }
+
+  .book-meta-list { display: flex; flex-direction: column; gap: 10px; }
+  .book-meta-row { display: flex; gap: 12px; align-items: center; font-size: 0.88rem; }
+  .book-meta-row .lbl { color: var(--text2); width: 110px; flex-shrink: 0; }
+  .book-meta-row .val { color: var(--text); font-weight: 600; }
+
+  @media (max-width: 750px) {
+    .detail-layout  { grid-template-columns: 1fr; }
+    .book-cover     { position: static; max-width: 220px; margin: 0 auto; }
+    .access-cards   { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:1100px; margin: 0 auto; padding: 1.5rem 2rem 0;">
+  <a href="{{ url_for('books') }}" style="color:var(--text2); text-decoration:none; font-size:0.88rem; font-weight:600;">&#8592; Back to Books</a>
+</div>
+
+<div class="detail-layout">
+  <div class="book-cover">
+    {% if book.image_url %}
+      <img src="{{ book.image_url }}" class="cover-img" alt="{{ book.title }}"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div class="cover-placeholder" style="display:none;">&#128214;</div>
+    {% else %}
+      <div class="cover-placeholder">&#128214;</div>
+    {% endif %}
+
+    <div style="margin-top:1.2rem; display:flex; flex-direction:column; gap:8px;">
+      {% if book.available_copies > 0 %}
+        <div style="background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.2); border-radius:8px; padding:10px 14px; font-size:0.85rem; color:var(--success); font-weight:700; text-align:center;">
+          &#10003; {{ book.available_copies }} copies available to borrow
+        </div>
+      {% else %}
+        <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.2); border-radius:8px; padding:10px 14px; font-size:0.85rem; color:var(--danger); font-weight:700; text-align:center;">
+          All copies currently lent out
+        </div>
+      {% endif %}
+      <div style="text-align:center; color:var(--text2); font-size:0.8rem;">
+        {{ book.download_count }} digital downloads total
+      </div>
+    </div>
+  </div>
+
+  <div class="book-info">
+    <div class="book-info-section">
+      <div class="book-cat-tag tag-{{ book.category.replace('-','') }}">
+        {% if book.category == 'sci-fi' %}&#128640;
+        {% elif book.category == 'scientific' %}&#128300;
+        {% elif book.category == 'language' %}&#127760;
+        {% else %}&#128161;{% endif %}
+        {{ book.category.upper() }}
+      </div>
+      <h1 class="book-title-main">{{ book.title }}</h1>
+      <p class="book-author-main">by <strong>{{ book.author }}</strong></p>
+    </div>
+
+    <div class="book-info-section">
+      <h3 style="margin-bottom:0.8rem; font-size:1rem; color:var(--text2); text-transform:uppercase; letter-spacing:0.8px;">About This Book</h3>
+      <p style="color:var(--text); line-height:1.75; font-size:0.95rem;">{{ book.description or 'No description available.' }}</p>
+    </div>
+
+    <!-- DIGITAL ACCESS CARDS -->
+    <div class="book-info-section">
+      <h3 style="margin-bottom:1rem; font-size:1rem; color:var(--text2); text-transform:uppercase; letter-spacing:0.8px;">&#128241; Digital Access</h3>
+      <div style="background:rgba(240,180,41,0.06); border:1px solid rgba(240,180,41,0.1); border-radius:10px; padding:10px 14px; margin-bottom:1rem; font-size:0.85rem; display:flex; gap:8px; align-items:center;">
+        <i class="fas fa-wallet" style="color:var(--gold);"></i>
+        Your balance: <strong style="color:var(--gold);">KSH {{ "%.0f"|format(current_user.balance) }}</strong>
+        <a href="{{ url_for('subscription') }}" style="margin-left:auto; color:var(--teal); font-weight:700; font-size:0.8rem; text-decoration:none;">Top Up &#8594;</a>
+      </div>
+
+      <div class="access-cards">
+        <!-- DOWNLOAD -->
+        <div class="access-card download">
+          <div style="font-size:1.8rem; margin-bottom:8px;">&#128229;</div>
+          <div class="access-price">KSH 50</div>
+          <div class="access-desc">Download &amp; read offline<br>Valid for <strong>29 days</strong></div>
+          {% if has_download %}
+            <div class="access-active">&#10003; Active until {{ has_download.expires_at.strftime('%d %b %Y') }}</div>
+          {% else %}
+            <form method="POST" action="{{ url_for('access_book', book_id=book.id, access_type='download') }}">
+              <button type="submit" class="btn btn-gold" style="width:100%; justify-content:center;"
+                {% if current_user.balance < 50 %}title="Insufficient balance"{% endif %}>
+                <i class="fas fa-download"></i> Download
+              </button>
+            </form>
+          {% endif %}
+        </div>
+
+        <!-- READ ONLINE -->
+        <div class="access-card read">
+          <div style="font-size:1.8rem; margin-bottom:8px;">&#128214;</div>
+          <div class="access-price">KSH 25</div>
+          <div class="access-desc">Read online only<br>Valid for <strong>10 days</strong></div>
+          {% if has_read %}
+            <div class="access-active">&#10003; Active until {{ has_read.expires_at.strftime('%d %b %Y') }}</div>
+          {% else %}
+            <form method="POST" action="{{ url_for('access_book', book_id=book.id, access_type='read') }}">
+              <button type="submit" class="btn btn-teal" style="width:100%; justify-content:center;"
+                {% if current_user.balance < 25 %}title="Insufficient balance"{% endif %}>
+                <i class="fas fa-book-open"></i> Read Online
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if has_download or has_read %}
+      <a href="#" onclick="alert('&#128214; Opening book reader — connect to your book source to view content!')" class="btn btn-gold" style="width:100%; justify-content:center; margin-top:0.5rem;">
+        <i class="fas fa-play-circle"></i> Open Book
+      </a>
+      {% endif %}
+    </div>
+
+    <!-- PHYSICAL BORROW SECTION -->
+    <div class="book-info-section">
+      <h3 style="margin-bottom:1rem; font-size:1rem; color:var(--text2); text-transform:uppercase; letter-spacing:0.8px;">&#128218; Physical Copy — Borrow</h3>
+
+      {% if my_borrow %}
+        <!-- User already has a borrow request for this book -->
+        {% if my_borrow.status == 'pending' %}
+        <div class="borrow-status-box borrow-status-pending">
+          <div style="font-size:1.5rem; margin-bottom:6px;">&#9203;</div>
+          <strong>Borrow Request Pending</strong><br>
+          <span style="font-size:0.82rem; font-weight:400;">Your request was submitted on {{ my_borrow.requested_at.strftime('%d %b %Y') }}. The admin will approve it shortly.</span>
+        </div>
+        <a href="{{ url_for('my_borrows') }}" class="btn btn-outline" style="width:100%; justify-content:center;">
+          <i class="fas fa-list"></i> View My Borrows
+        </a>
+        {% elif my_borrow.status == 'approved' %}
+        <div class="borrow-status-box borrow-status-approved">
+          <div style="font-size:1.5rem; margin-bottom:6px;">&#10003;</div>
+          <strong>Currently Borrowed!</strong><br>
+          <span style="font-size:0.82rem; font-weight:400;">
+            Due date: <strong>{{ my_borrow.due_date.strftime('%d %b %Y') if my_borrow.due_date else 'Not set' }}</strong>
+          </span>
+        </div>
+        <a href="{{ url_for('my_borrows') }}" class="btn btn-success" style="width:100%; justify-content:center; text-decoration:none;">
+          <i class="fas fa-undo"></i> Return This Book
+        </a>
+        {% endif %}
+
+      {% elif book.available_copies > 0 %}
+        <!-- Book available — show borrow card -->
+        <div class="borrow-card-detail">
+          <div style="font-size:2rem; margin-bottom:8px;">&#128218;</div>
+          <div class="access-price">KSH {{ borrow_fee }}</div>
+          <div class="access-desc">
+            Upfront borrow fee<br>
+            + <strong>KSH {{ daily_rate }}/day</strong> on return<br>
+            Overdue: <strong>KSH {{ overdue_rate }}/day</strong> extra
+          </div>
+          <a href="{{ url_for('borrow_book', book_id=book.id) }}" class="btn btn-gold" style="width:100%; justify-content:center; text-decoration:none;">
+            <i class="fas fa-hand-holding-heart"></i> Borrow Physical Copy
+          </a>
+          <div style="margin-top:8px; font-size:0.75rem; color:var(--text2);">
+            &#10003; {{ book.available_copies }} copies in stock &bull; Requires admin approval
+          </div>
+        </div>
+
+      {% else %}
+        <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.2); border-radius:12px; padding:1.2rem; text-align:center; color:var(--danger);">
+          <div style="font-size:2rem; margin-bottom:6px;">&#128683;</div>
+          <strong>No Copies Available</strong><br>
+          <span style="font-size:0.82rem; color:var(--text2);">All physical copies are currently borrowed. Check back later.</span>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- BOOK DETAILS -->
+    <div class="book-meta-list">
+      <div class="book-meta-row"><span class="lbl">Category</span><span class="val">{{ book.category.title() }}</span></div>
+      <div class="book-meta-row"><span class="lbl">Total Copies</span><span class="val">{{ book.total_copies }}</span></div>
+      <div class="book-meta-row"><span class="lbl">Available</span><span class="val" style="color:var(--success)">{{ book.available_copies }}</span></div>
+      <div class="book-meta-row"><span class="lbl">Currently Lent</span><span class="val">{{ book.lent_copies }}</span></div>
+      <div class="book-meta-row"><span class="lbl">Downloads</span><span class="val">{{ book.download_count }}</span></div>
+      <div class="book-meta-row"><span class="lbl">Added</span><span class="val">{{ book.added_at.strftime('%d %B %Y') }}</span></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

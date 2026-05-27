@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}EduLib Kenya{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #060d1a;
+      --bg2: #0c1929;
+      --bg3: #111f35;
+      --card: #0f2035;
+      --border: rgba(255,255,255,0.07);
+      --gold: #f0b429;
+      --gold2: #ffd166;
+      --teal: #00b4d8;
+      --text: #e8edf5;
+      --text2: #8fa3be;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --sci-fi: #7c3aed;
+      --scientific: #0891b2;
+      --language: #059669;
+      --informational: #dc2626;
+      --radius: 14px;
+      --shadow: 0 8px 40px rgba(0,0,0,0.45);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    h1, h2, h3, h4 { font-family: 'Playfair Display', serif; line-height: 1.2; }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(6,13,26,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Playfair Display', serif; font-size: 1.4rem;
+      color: var(--gold); text-decoration: none; font-weight: 800;
+    }
+    .nav-logo span { color: var(--text); font-weight: 600; font-size: 1.1rem; }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-links a {
+      color: var(--text2); text-decoration: none; padding: 8px 14px;
+      border-radius: 8px; font-weight: 600; font-size: 0.88rem;
+      transition: all 0.2s; letter-spacing: 0.3px;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--gold); background: rgba(240,180,41,0.08); }
+    .nav-user {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .nav-badge {
+      background: linear-gradient(135deg, var(--gold), #e09000);
+      color: #000; padding: 4px 12px; border-radius: 20px;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px;
+    }
+    .nav-balance {
+      color: var(--success); font-weight: 700; font-size: 0.85rem;
+      background: rgba(34,197,94,0.1); padding: 4px 12px; border-radius: 20px;
+    }
+    .btn-nav-logout {
+      color: var(--text2); border: 1px solid var(--border); padding: 6px 14px;
+      border-radius: 8px; text-decoration: none; font-size: 0.83rem; font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn-nav-logout:hover { color: var(--danger); border-color: var(--danger); }
+
+    /* ALERTS */
+    .alerts { padding: 0 2rem; margin-top: 16px; }
+    .alert {
+      padding: 12px 18px; border-radius: 10px; margin-bottom: 10px;
+      font-weight: 600; font-size: 0.9rem;
+      display: flex; align-items: center; gap: 10px;
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn { from { opacity:0; transform: translateY(-10px); } to { opacity:1; transform: translateY(0); } }
+    .alert-success { background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.3); color: #4ade80; }
+    .alert-danger  { background: rgba(239,68,68,0.12);  border: 1px solid rgba(239,68,68,0.3);  color: #f87171; }
+    .alert-warning { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); color: #fbbf24; }
+    .alert-info    { background: rgba(0,180,216,0.12);  border: 1px solid rgba(0,180,216,0.3);  color: #38bdf8; }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 22px; border-radius: 10px; font-weight: 700;
+      font-size: 0.88rem; cursor: pointer; border: none; text-decoration: none;
+      transition: all 0.22s; letter-spacing: 0.3px; font-family: 'Nunito', sans-serif;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #c78a00);
+      color: #000;
+    }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(240,180,41,0.4); }
+    .btn-teal { background: var(--teal); color: #000; }
+    .btn-teal:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,180,216,0.35); }
+    .btn-outline {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-success { background: var(--success); color: #000; }
+    .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+
+    /* CARDS */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.5rem;
+    }
+    .card-hover { transition: all 0.25s; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: rgba(240,180,41,0.2); }
+
+    /* BOOK CARD */
+    .book-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      transition: all 0.25s; text-decoration: none; display: block;
+    }
+    .book-card:hover { transform: translateY(-6px); box-shadow: 0 12px 40px rgba(0,0,0,0.5); border-color: rgba(240,180,41,0.3); }
+    .book-card-img {
+      width: 100%; height: 200px; object-fit: cover;
+      background: var(--bg3);
+    }
+    .book-card-img-placeholder {
+      width: 100%; height: 200px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; background: var(--bg3);
+    }
+    .book-card-body { padding: 1rem 1.1rem 1.2rem; }
+    .book-card-category {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; margin-bottom: 6px; display: inline-block;
+    }
+    .cat-sci-fi { color: var(--sci-fi); }
+    .cat-scientific { color: var(--teal); }
+    .cat-language { color: var(--success); }
+    .cat-informational { color: #f87171; }
+    .book-card-title { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--text); margin-bottom: 4px; }
+    .book-card-author { color: var(--text2); font-size: 0.82rem; }
+
+    /* GRID */
+    .grid { display: grid; }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
+    @media (max-width: 1100px) { .grid-4 { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 800px) { .grid-4, .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+    /* FORM */
+    .form-group { margin-bottom: 1.2rem; }
+    .form-label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.85rem; color: var(--text2); }
+    .form-control {
+      width: 100%; padding: 12px 16px;
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text); font-family: 'Nunito', sans-serif; font-size: 0.9rem;
+      transition: border-color 0.2s;
+    }
+    .form-control:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(240,180,41,0.1); }
+    .form-control::placeholder { color: var(--text2); opacity: 0.6; }
+    select.form-control option { background: var(--bg3); }
+
+    /* BADGE */
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      font-size: 0.73rem; font-weight: 700; letter-spacing: 0.4px;
+    }
+    .badge-gold { background: rgba(240,180,41,0.15); color: var(--gold); }
+    .badge-teal { background: rgba(0,180,216,0.15); color: var(--teal); }
+    .badge-green { background: rgba(34,197,94,0.15); color: var(--success); }
+    .badge-red { background: rgba(239,68,68,0.15); color: var(--danger); }
+    .badge-purple { background: rgba(124,58,237,0.15); color: #a78bfa; }
+
+    /* SECTION */
+    .section { padding: 2.5rem 2rem; }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; margin-bottom: 0.3rem;
+    }
+    .section-subtitle { color: var(--text2); font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+    /* STAT CARD */
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.4rem 1.6rem;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .stat-value { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 800; }
+    .stat-label { color: var(--text2); font-size: 0.82rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th { padding: 10px 14px; text-align: left; color: var(--text2); font-size: 0.78rem; letter-spacing: 0.8px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+    td { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+
+    /* FOOTER */
+    footer {
+      text-align: center; padding: 2rem;
+      color: var(--text2); font-size: 0.82rem;
+      border-top: 1px solid var(--border); margin-top: 3rem;
+    }
+    footer span { color: var(--gold); }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  {% if current_user.is_authenticated %}
+  <nav>
+    <a href="{{ url_for('home') if current_user.role != 'admin' else url_for('admin_dashboard') }}" class="nav-logo">
+      📚 <span>EduLib</span> Kenya
+    </a>
+    {% if current_user.role != 'admin' %}
+    <div class="nav-links">
+      <a href="{{ url_for('home') }}" {% if request.endpoint=='home' %}class="active"{% endif %}>Home</a>
+      <a href="{{ url_for('books') }}" {% if request.endpoint=='books' %}class="active"{% endif %}>Browse Books</a>
+      <a href="{{ url_for('subscription') }}" {% if request.endpoint=='subscription' %}class="active"{% endif %}>My Wallet</a>
+    </div>
+    <div class="nav-user">
+      <span class="nav-balance">KSH {{ "%.0f"|format(current_user.balance) }}</span>
+      <span class="nav-badge">{{ current_user.role.title() }}</span>
+      <span style="color:var(--text2); font-size:0.85rem;">{{ current_user.name.split()[0] }}</span>
+      <a href="{{ url_for('logout') }}" class="btn-nav-logout">Logout</a>
+    </div>
+    {% else %}
+    <div class="nav-links">
+      <a href="{{ url_for('admin_dashboard') }}" {% if request.endpoint=='admin_dashboard' %}class="active"{% endif %}><i class="fas fa-chart-line"></i> Admin Dashboard</a>
+    </div>
+    <div class="nav-user">
+      <span class="nav-badge">ADMIN</span>
+      <a href="{{ url_for('logout') }}" class="btn-nav-logout">Logout</a>
+    </div>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+  <div class="alerts">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+          {% if category == 'success' %}<i class="fas fa-check-circle"></i>
+          {% elif category == 'danger' %}<i class="fas fa-exclamation-triangle"></i>
+          {% elif category == 'warning' %}<i class="fas fa-exclamation-circle"></i>
+          {% else %}<i class="fas fa-info-circle"></i>{% endif %}
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer>
+    &copy; 2024 <span>EduLib Kenya</span> — Empowering Students &amp; Teachers Through Knowledge
+  </footer>
+</body>
+</html>

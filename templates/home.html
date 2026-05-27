@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Home — EduLib Kenya{% endblock %}
+
+{% block extra_head %}
+<style>
+  .hero {
+    padding: 4rem 2rem 2.5rem;
+    background:
+      radial-gradient(ellipse 70% 60% at 10% 0%, rgba(0,120,200,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 80% at 90% 100%, rgba(240,180,41,0.07) 0%, transparent 60%);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-inner { max-width: 1200px; margin: 0 auto; }
+  .hero-greeting { font-size: 0.85rem; color: var(--gold); font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; }
+  .hero-title { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 0.8rem; }
+  .hero-title em { color: var(--gold); font-style: italic; }
+  .hero-sub { color: var(--text2); max-width: 600px; font-size: 1rem; margin-bottom: 1.8rem; line-height: 1.7; }
+  .hero-stats { display: flex; gap: 2rem; flex-wrap: wrap; }
+  .hero-stat { display: flex; flex-direction: column; }
+  .hero-stat-val { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 800; color: var(--gold); }
+  .hero-stat-lbl { font-size: 0.78rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.8px; }
+
+  .cat-strip { display: flex; gap: 10px; padding: 1.5rem 2rem; overflow-x: auto; border-bottom: 1px solid var(--border); }
+  .cat-pill {
+    display: flex; align-items: center; gap: 8px; padding: 8px 18px;
+    border-radius: 30px; border: 1.5px solid var(--border); background: var(--card);
+    color: var(--text2); font-weight: 700; font-size: 0.82rem; text-decoration: none;
+    white-space: nowrap; transition: all 0.2s;
+  }
+  .cat-pill:hover { border-color: var(--gold); color: var(--gold); }
+  .cat-pill.scifi:hover, .cat-pill.scifi.active { border-color: #7c3aed; color: #a78bfa; background: rgba(124,58,237,0.1); }
+  .cat-pill.scientific:hover, .cat-pill.scientific.active { border-color: var(--teal); color: var(--teal); background: rgba(0,180,216,0.1); }
+  .cat-pill.language:hover, .cat-pill.language.active { border-color: var(--success); color: var(--success); background: rgba(34,197,94,0.1); }
+  .cat-pill.informational:hover, .cat-pill.informational.active { border-color: #f87171; color: #f87171; background: rgba(239,68,68,0.1); }
+
+  .content-area { max-width: 1200px; margin: 0 auto; }
+
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; }
+  .section-header .see-all { color: var(--gold); font-weight: 700; font-size: 0.85rem; text-decoration: none; }
+  .section-header .see-all:hover { text-decoration: underline; }
+
+  .cat-section { padding: 2.5rem 2rem; border-bottom: 1px solid var(--border); }
+  .cat-section:last-child { border-bottom: none; }
+
+  .cat-label-sci-fi { color: #a78bfa; }
+  .cat-label-scientific { color: var(--teal); }
+  .cat-label-language { color: var(--success); }
+  .cat-label-informational { color: #f87171; }
+
+  .cat-icon { font-size: 1.4rem; }
+
+  .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
+
+  .cta-banner {
+    margin: 0 2rem 2rem;
+    background: linear-gradient(135deg, rgba(240,180,41,0.12), rgba(0,180,216,0.08));
+    border: 1px solid rgba(240,180,41,0.2);
+    border-radius: 16px; padding: 2rem 2.5rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .cta-banner h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 0.4rem; }
+  .cta-banner p { color: var(--text2); font-size: 0.9rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-greeting">🎓 Welcome Back</div>
+    <h1 class="hero-title">
+      Hello, <em>{{ current_user.name.split()[0] }}</em>! <br>
+      Ready to explore knowledge?
+    </h1>
+    <p class="hero-sub">
+      Browse thousands of books across science, language, information, and beyond.
+      Download offline for just <strong style="color:var(--gold)">KSH 50</strong> or read online for <strong style="color:var(--teal)">KSH 25</strong>.
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hero-stat-val">{{ total_books }}</span>
+        <span class="hero-stat-lbl">Books Available</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-val">{{ total_users }}</span>
+        <span class="hero-stat-lbl">Registered Users</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-val">{{ lent }}</span>
+        <span class="hero-stat-lbl">Active Loans</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cat-strip">
+  <a href="{{ url_for('books') }}" class="cat-pill">📚 All Books</a>
+  <a href="{{ url_for('books', category='sci-fi') }}" class="cat-pill scifi">🚀 Sci-Fi</a>
+  <a href="{{ url_for('books', category='scientific') }}" class="cat-pill scientific">🔬 Scientific</a>
+  <a href="{{ url_for('books', category='language') }}" class="cat-pill language">🌐 Language</a>
+  <a href="{{ url_for('books', category='informational') }}" class="cat-pill informational">💡 Informational</a>
+</div>
+
+<div class="content-area">
+  {% set cat_meta = {
+    'sci-fi': ('🚀', 'Sci-Fi', 'cat-label-sci-fi'),
+    'scientific': ('🔬', 'Scientific', 'cat-label-scientific'),
+    'language': ('🌐', 'Language', 'cat-label-language'),
+    'informational': ('💡', 'Informational', 'cat-label-informational')
+  } %}
+
+  {% for cat in categories %}
+    {% if books_by_cat[cat] %}
+    {% set icon, label, cls = cat_meta[cat] %}
+    <div class="cat-section">
+      <div class="section-header">
+        <div>
+          <div class="section-subtitle" style="font-size:0.78rem; letter-spacing:1px; text-transform:uppercase; margin-bottom:4px;">Category</div>
+          <h2 class="section-title {{ cls }}">{{ icon }} {{ label }} Books</h2>
+        </div>
+        <a href="{{ url_for('books', category=cat) }}" class="see-all">See all →</a>
+      </div>
+      <div class="book-grid">
+        {% for book in books_by_cat[cat] %}
+        <a href="{{ url_for('book_detail', book_id=book.id) }}" class="book-card">
+          {% if book.image_url %}
+            <img src="{{ book.image_url }}" class="book-card-img" alt="{{ book.title }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="book-card-img-placeholder" style="display:none;">📖</div>
+          {% else %}
+            <div class="book-card-img-placeholder">📖</div>
+          {% endif %}
+          <div class="book-card-body">
+            <span class="book-card-category cat-{{ cat }}">{{ cat.upper() }}</span>
+            <div class="book-card-title">{{ book.title }}</div>
+            <div class="book-card-author">{{ book.author }}</div>
+            <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+              <span style="font-size:0.72rem; color:var(--success);">
+                {% if book.available_copies > 0 %}✓ {{ book.available_copies }} copies free{% else %}❌ All lent{% endif %}
+              </span>
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  {% endfor %}
+</div>
+
+<div class="cta-banner">
+  <div>
+    <h3>Need more reading credits?</h3>
+    <p>Top up your wallet with M-Pesa or Airtel Money and access any book instantly.</p>
+  </div>
+  <div style="display:flex; gap:12px; flex-wrap:wrap;">
+    <a href="{{ url_for('subscription') }}" class="btn btn-gold"><i class="fas fa-wallet"></i> Top Up Wallet</a>
+    <a href="{{ url_for('books') }}" class="btn btn-outline"><i class="fas fa-search"></i> Browse All Books</a>
+  </div>
+</div>
+{% endblock %}

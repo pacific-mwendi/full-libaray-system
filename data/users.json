@@ -1,0 +1,22 @@
+{
+  "Pacific": {
+    "username": "Pacific",
+    "email": "mwendipacifc@gmail.com",
+    "password": "12345",
+    "full_name": "Pacifc Mwendi",
+    "account_number": "ACC2551361117",
+    "balance": 1037688000.0,
+    "created_at": "2026-05-20 12:50:33",
+    "account_type": "Savings"
+  },
+  "pishan": {
+    "username": "pishan",
+    "email": "oscar@gmail.com",
+    "password": "12345",
+    "full_name": "pishan mutwiri",
+    "account_number": "ACC1063324901",
+    "balance": 2000000.0,
+    "created_at": "2026-05-20 13:02:54",
+    "account_type": "Savings"
+  }
+}
